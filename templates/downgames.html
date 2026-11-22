@@ -1,304 +1,125 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <link rel="icon" type="image/png" href="/static/favicon.png">
-<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
-<title>DownGames · скоро</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{
-  font-family:'PT Serif','Georgia',serif;
-  background:#efe3c2;
-  color:#1a1a1a;
-  min-height:100vh;
-  display:flex;
-  flex-direction:column;
-  overflow-x:hidden;
-  position:relative;
-}
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DownGames · Проекты</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'PT Serif', 'Georgia', serif;
+            background: #efe3c2;
+            color: #1a1a1a;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
 
-/* Текстура бумаги */
-body::before{
-  content:"";
-  position:fixed;inset:0;
-  pointer-events:none;
-  z-index:0;
-  opacity:.5;
-  background-image:
-    radial-gradient(circle at 15% 25%, rgba(180,140,80,.15) 0%, transparent 35%),
-    radial-gradient(circle at 85% 75%, rgba(140,100,40,.12) 0%, transparent 40%),
-    radial-gradient(circle at 50% 50%, rgba(160,120,60,.06) 0%, transparent 60%),
-    repeating-linear-gradient(45deg, rgba(90,60,20,.02) 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(-45deg, rgba(90,60,20,.02) 0 1px, transparent 1px 4px);
-}
+        /* Верхняя плашка */
+        .newspaper-head {
+            padding: 20px 40px;
+            border-bottom: 3px double #1a1a1a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'PT Serif', serif;
+        }
 
-/* Верхняя газетная плашка */
-.newspaper-head{
-  position:relative;
-  z-index:2;
-  padding:20px 40px;
-  border-bottom:3px double #1a1a1a;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  font-family:'PT Serif',serif;
-}
-.newspaper-brand{
-  font-size:22px;
-  font-weight:900;
-  letter-spacing:-.5px;
-  color:#1a1a1a;
-  text-decoration:none;
-  font-style:italic;
-}
-.newspaper-date{
-  font-size:12px;
-  letter-spacing:2px;
-  text-transform:uppercase;
-  color:#5a4a2c;
-  font-weight:600;
-}
+        .newspaper-brand {
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            color: #1a1a1a;
+            text-decoration: none;
+            font-style: italic;
+        }
 
-/* Основной контент */
-.main{
-  position:relative;
-  z-index:2;
-  flex:1;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:60px 40px;
-}
-.content{
-  display:grid;
-  grid-template-columns:1.1fr 1fr;
-  gap:60px;
-  align-items:center;
-  max-width:1100px;
-  width:100%;
-}
+        .newspaper-date {
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #5a4a2c;
+            font-weight: 600;
+        }
 
-/* Плакат — как вырезка из газеты */
-.poster-wrap{
-  position:relative;
-  padding:14px 14px 40px;
-  background:#fff;
-  box-shadow:
-    0 1px 0 rgba(0,0,0,.08),
-    0 8px 24px rgba(80,60,20,.25),
-    0 20px 60px rgba(80,60,20,.15);
-  transform:rotate(-2deg);
-  transition:transform .5s cubic-bezier(.2,.7,.3,1);
-  border:1px solid rgba(26,26,26,.1);
-}
-.poster-wrap:hover{transform:rotate(0deg) scale(1.02)}
-.poster-wrap img{
-  display:block;
-  width:100%;
-  height:auto;
-  filter:saturate(1.02) contrast(1.02);
-}
-/* Подпись под плакатом как от руки */
-.poster-wrap::after{
-  content:"№ 42 · IMDOWN";
-  position:absolute;
-  bottom:12px;
-  left:16px;
-  font-size:11px;
-  letter-spacing:3px;
-  color:#8b6a2e;
-  font-weight:700;
-  text-transform:uppercase;
-}
+        /* Основной контент */
+        .main {
+            flex: 1;
+            padding: 60px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            text-align: center;
+        }
 
-/* Текст справа */
-.info{max-width:460px}
+        /* Сообщение */
+        .message {
+            font-size: 28px;
+            font-weight: 700;
+            color: #c9302c;
+            line-height: 1.4;
+            margin-bottom: 16px;
+        }
 
-.kicker{
-  font-family:'PT Serif',serif;
-  font-size:12px;
-  letter-spacing:4px;
-  text-transform:uppercase;
-  color:#8b1f1c;
-  font-weight:700;
-  margin-bottom:18px;
-  display:flex;
-  align-items:center;
-  gap:12px;
-}
-.kicker::before,
-.kicker::after{
-  content:"";
-  flex:1;
-  height:1px;
-  background:rgba(139,31,28,.35);
-}
+        .subtitle {
+            font-size: 18px;
+            color: #5a4a2c;
+            max-width: 600px;
+            margin: 0 auto;
+        }
 
-h1{
-  font-family:'Playfair Display','PT Serif',serif;
-  font-size:clamp(38px, 5vw, 56px);
-  font-weight:900;
-  letter-spacing:-2px;
-  line-height:1;
-  color:#1a1a1a;
-  margin-bottom:22px;
-}
-h1 em{
-  font-style:italic;
-  color:#c9302c;
-}
+        /* Футер */
+        .footer {
+            border-top: 3px double #1a1a1a;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #5a4a2c;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
 
-/* Разделитель */
-.divider{
-  height:1px;
-  background:repeating-linear-gradient(90deg, #1a1a1a 0 8px, transparent 8px 12px);
-  margin:24px 0;
-  opacity:.4;
-}
+        .footer a {
+            color: #5a4a2c;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
 
-.desc{
-  font-family:'PT Serif',serif;
-  font-size:16px;
-  line-height:1.7;
-  color:#3a2a10;
-  margin-bottom:32px;
-}
-.desc b{color:#1a1a1a;font-weight:700}
-.desc .red{color:#c9302c;font-weight:700;font-style:italic}
+        .footer a:hover {
+            color: #c9302c;
+        }
 
-/* Кнопки */
-.actions{
-  display:flex;
-  gap:14px;
-  flex-wrap:wrap;
-}
-.btn{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  padding:14px 26px;
-  font-family:'PT Serif',serif;
-  font-size:14px;
-  font-weight:700;
-  letter-spacing:.5px;
-  text-decoration:none;
-  transition:all .15s ease;
-  cursor:pointer;
-  border:none;
-  text-transform:uppercase;
-}
-.btn-primary{
-  background:#c9302c;
-  color:#efe3c2;
-  box-shadow:
-    4px 4px 0 #1a1a1a,
-    0 0 0 2px #c9302c inset;
-}
-.btn-primary:hover{
-  background:#8b1f1c;
-  transform:translate(-2px,-2px);
-  box-shadow:
-    6px 6px 0 #1a1a1a,
-    0 0 0 2px #8b1f1c inset;
-}
-.btn-primary:active{
-  transform:translate(2px,2px);
-  box-shadow:
-    2px 2px 0 #1a1a1a,
-    0 0 0 2px #c9302c inset;
-}
-
-.btn-ghost{
-  background:transparent;
-  color:#1a1a1a;
-  border:2px solid #1a1a1a;
-}
-.btn-ghost:hover{
-  background:#1a1a1a;
-  color:#efe3c2;
-}
-
-/* Футер как в газете */
-.footer{
-  position:relative;
-  z-index:2;
-  border-top:3px double #1a1a1a;
-  padding:20px 40px;
-  display:flex;
-  justify-content:space-between;
-  font-size:12px;
-  color:#5a4a2c;
-  letter-spacing:1px;
-  text-transform:uppercase;
-  font-weight:600;
-}
-.footer a{color:#5a4a2c;text-decoration:none;transition:color .2s}
-.footer a:hover{color:#c9302c}
-
-/* Мобильный */
-@media (max-width:860px){
-  .newspaper-head{padding:16px 20px;flex-direction:column;gap:6px;text-align:center}
-  .main{padding:40px 20px}
-  .content{grid-template-columns:1fr;gap:36px}
-  .poster-wrap{max-width:380px;margin:0 auto;transform:rotate(-1.5deg)}
-  .info{text-align:center;margin:0 auto}
-  .kicker{justify-content:center}
-  .kicker::before,.kicker::after{max-width:40px}
-  .actions{justify-content:center}
-  .footer{padding:16px 20px;flex-direction:column;gap:8px;text-align:center}
-}
-</style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-</head><body>
+        /* Мобильный */
+        @media (max-width: 860px) {
+            .newspaper-head { padding: 16px 20px; flex-direction: column; gap: 6px; text-align: center; }
+            .main { padding: 40px 20px; }
+            .message { font-size: 24px; }
+            .subtitle { font-size: 16px; }
+            .footer { padding: 16px 20px; flex-direction: column; gap: 8px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
 
 <div class="newspaper-head">
-  <a href="/" class="newspaper-brand">imdown.pro</a>
-  <div class="newspaper-date">Выпуск · 12 октября 2026</div>
+    <a href="/" class="newspaper-brand">imdown.pro</a>
+    <div class="newspaper-date">Проекты</div>
 </div>
 
 <div class="main">
-  <div class="content">
-
-    <div class="poster-wrap">
-      <img src="/static/poster.png" alt="Плакат">
-    </div>
-
-    <div class="info">
-
-      <div class="kicker">Обновление</div>
-
-      <h1>
-        Идёт работа.<br>
-        <em>Скоро вернёмся.</em>
-      </h1>
-
-      <div class="divider"></div>
-
-      <p class="desc">
-        Мы дорабатываем платформу <b>DownGames</b> — новое оформление, стабильность. Заходите в
-        <span class="red">Clicker Down</span>, он уже работает.
-      </p>
-
-      <div class="actions">
-        <a href="/clickerdown" class="btn btn-primary">
-          🎮 Clicker Down
-        </a>
-        <a href="/updates" class="btn btn-ghost">
-          Обновления
-        </a>
-      </div>
-
-    </div>
-
-  </div>
+    <h1 class="message">Платформа объединена с вкладкой «Проекты»</h1>
+    <p class="subtitle">Все игры и проекты теперь доступны в одном месте!</p>
 </div>
 
 <div class="footer">
-  <div>© imdown.pro · 2026</div>
-  <div><a href="/">На главную</a></div>
+    <div>© imdown.pro · 2026</div>
+    <div><a href="/">На главную</a></div>
 </div>
 
-</body></html>
+</body>
+</html>
+```

@@ -43,13 +43,17 @@ _signer = URLSafeTimedSerializer(SECRET_KEY, salt="session")
 app.mount("/static", StaticFiles(directory=str(STATIC)), name="static")
 FILES_DIR.mkdir(exist_ok=True)
 
-# ==== НАСТРОЙКИ АДМИНКИ ====
+# ═════════════════ НАСТРОЙКИ АДМИНКИ ═════════════════
 DEFAULT_SETTINGS = {
     "site_closed": False,
     "site_closed_message": "Сайт временно недоступен. Скоро вернёмся!",
     "global_theme": "",
     "banner_enabled": False,
+    "banner_transparent": False,
+    "banner_title": "",
     "banner_text": "",
+    "banner_emoji": "",
+    "banner_clickable": True,
     "banner_link": "",
     "banner_bg": "#ff7a4a",
 }
@@ -86,7 +90,8 @@ def is_admin(request: Request) -> bool:
 class SiteClosedMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next):
         path = request.url.path
-        exempt_prefixes = ("/static", "/admin", "/login", "/logout", "/register", "/make_me_admin", "/secret-admin-login", "/api/")
+        exempt_prefixes = ("/static", "/admin", "/login", "/logout", "/register", "/make_me_admin",
+                           "/secret-admin-login", "/api/")
         if any(path.startswith(p) for p in exempt_prefixes):
             return await call_next(request)
 
@@ -97,105 +102,207 @@ class SiteClosedMiddleware(BaseHTTPMiddleware):
                 html = f"""<!DOCTYPE html>
 <html lang="ru"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Сайт закрыт</title>
+<title>Сайт закрыт · imdown.pro</title>
 <style>
-:root{{ --bg:#0a1520; --accent:#7cc4ff; --accent2:#c9e7ff; --text:#eaf4ff; }}
+:root {{ 
+  --bg: #0a1520; 
+  --accent: #7cc4ff; 
+  --accent-glow: rgba(124,196,255,.3);
+  --text: #eaf4ff; 
+  --muted: #8ba3bd; 
+  --card-bg: rgba(20, 35, 55, 0.5);
+  --card-border: rgba(140, 200, 255, 0.15);
+}}
 *{{box-sizing:border-box;margin:0;padding:0}}
-body{{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;
-min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
-background-image:radial-gradient(circle at 50% 0%, rgba(140,200,255,.15) 0%, transparent 60%);
-overflow:hidden;}}
-.snow{{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}}
-.snow i{{position:absolute;top:-10px;background:rgba(200,235,255,.6);border-radius:50%;
-box-shadow:0 0 6px rgba(180,220,255,.8);animation:fall linear infinite;}}
-@keyframes fall{{0%{{transform:translateY(-10px) translateX(0);opacity:0}}
-10%{{opacity:.8}} 90%{{opacity:.8}} 100%{{transform:translateY(105vh) translateX(20px);opacity:0}}}}
-.card{{position:relative;z-index:1;max-width:400px;width:100%;background:rgba(20,30,45,.6);
-backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-border:1px solid rgba(140,200,255,.2);border-radius:24px;padding:32px;text-align:center;
-box-shadow:0 20px 60px rgba(0,0,0,.6);}}
-h1{{font-size:28px;font-weight:900;margin-bottom:8px;
-background:linear-gradient(180deg,#fff,#b8e0ff);-webkit-background-clip:text;color:transparent;}}
-p{{color:#8ba3bd;font-size:14px;line-height:1.6;margin-bottom:24px;}}
-.clicker-demo{{background:rgba(255,255,255,.03);border:1px solid rgba(140,200,255,.15);
-border-radius:16px;padding:20px;margin-bottom:24px;cursor:pointer;
-transition:transform .1s;user-select:none;}}
-.clicker-demo:active{{transform:scale(0.97);}}
-.demo-score{{font-size:36px;font-weight:900;color:var(--accent2);line-height:1;
-margin-bottom:8px;text-shadow:0 0 20px rgba(140,200,255,.4);}}
-.demo-label{{font-size:11px;color:#8ba3bd;text-transform:uppercase;letter-spacing:2px;}}
-.demo-icon{{font-size:40px;margin-bottom:10px;}}
-.btn-row{{display:flex;flex-direction:column;gap:10px;}}
-.btn{{display:block;width:100%;padding:14px;border-radius:12px;font-size:14px;
-font-weight:700;text-decoration:none;cursor:pointer;border:none;font-family:inherit;
-transition:all .2s;}}
-.btn-primary{{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0a1520;}}
-.btn-primary:hover{{transform:translateY(-2px);box-shadow:0 10px 20px rgba(140,200,255,.3);}}
-.btn-ghost{{background:rgba(255,255,255,.05);border:1px solid rgba(140,200,255,.2);color:var(--text);}}
-.btn-ghost:hover{{background:rgba(255,255,255,.1);}}
-.overlay{{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);
-z-index:10;display:none;align-items:center;justify-content:center;padding:20px;}}
-.overlay.open{{display:flex;}}
-.modal{{background:#101c2a;border:1px solid rgba(140,200,255,.2);border-radius:20px;
-padding:24px;max-width:400px;width:100%;text-align:left;}}
-.modal h3{{font-size:18px;margin-bottom:12px;color:#eaf4ff;}}
-.modal .reason{{background:rgba(255,255,255,.03);border-left:3px solid var(--accent);
-padding:12px;border-radius:8px;font-size:13px;color:#8ba3bd;line-height:1.6;margin-bottom:20px;}}
+body{{
+  background: var(--bg); color: var(--text); font-family:system-ui,-apple-system,sans-serif;
+  min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+  background-image: 
+    radial-gradient(circle at 50% 0%, rgba(140,200,255,.15) 0%, transparent 60%),
+    linear-gradient(180deg, #0a1520 0%, #050b12 100%);
+  overflow-x:hidden;
+}}
+.snow{{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden;}}
+.snow i{{
+  position:absolute;top:-10px;background:rgba(200,235,255,.8);border-radius:50%;
+  box-shadow:0 0 8px rgba(180,220,255,.8);animation:fall linear infinite;
+  will-change:transform;
+}}
+@keyframes fall{{
+  0%{{transform:translateY(-10px) translateX(0);opacity:0}}
+  10%{{opacity:.8}}
+  90%{{opacity:.8}}
+  100%{{transform:translateY(105vh) translateX(var(--drift, 20px));opacity:0}}
+}}
+
+.container{{
+  position:relative; z-index:1; max-width:900px; width:100%;
+  display:grid; grid-template-columns: 1fr 360px; gap:28px; align-items:stretch;
+}}
+
+/* Левая карточка (Кликер) */
+.game-card{{
+  background: var(--card-bg); border:1px solid var(--card-border);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-radius:28px; padding:36px; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; text-align:center;
+  box-shadow: 0 20px 60px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.05);
+}}
+.game-card h2{{ font-size:22px; font-weight:800; margin-bottom:6px; color:var(--text); }}
+.game-card p{{ color:var(--muted); font-size:14px; margin-bottom:28px; }}
+.clicker-btn{{
+  font-size:72px; cursor:pointer; user-select:none; transition:transform .1s;
+  filter:drop-shadow(0 0 24px var(--accent-glow));
+  animation: pulseGlow 3s infinite;
+}}
+@keyframes pulseGlow {{
+  0%, 100% {{ filter: drop-shadow(0 0 20px var(--accent-glow)); }}
+  50% {{ filter: drop-shadow(0 0 40px var(--accent-glow)); }}
+}}
+.clicker-btn:active{{ transform:scale(.88); }}
+.score{{ font-size:56px; font-weight:900; margin:16px 0 4px; color:var(--accent); line-height:1; text-shadow: 0 0 20px var(--accent-glow); }}
+.score-label{{ color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:2px; font-weight:700; }}
+.btn-upgrade{{
+  margin-top:28px; padding:12px 28px; border-radius:14px; border:1px solid var(--accent);
+  background: rgba(124,196,255,.1); color:var(--accent); font-weight:800; font-size:14px;
+  cursor:pointer; transition:all .2s; text-shadow: 0 0 10px var(--accent-glow);
+}}
+.btn-upgrade:hover:not(:disabled){{ background: rgba(124,196,255,.2); transform: translateY(-2px); box-shadow:0 8px 24px var(--accent-glow); }}
+.btn-upgrade:disabled{{ opacity:.4; cursor:not-allowed; border-color:var(--card-border); color:var(--muted); }}
+
+/* Правая карточка (Инфо) */
+.info-card{{
+  background: var(--card-bg); border:1px solid var(--card-border);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-radius:28px; padding:36px; display:flex; flex-direction:column;
+  justify-content:center; box-shadow: 0 20px 60px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.05);
+}}
+.info-card h1{{ font-size:32px; font-weight:900; line-height:1.1; margin-bottom:16px; letter-spacing:-1px; }}
+.info-card p{{ color:var(--muted); font-size:15px; line-height:1.6; margin-bottom:32px; }}
+.btn-row{{ display:flex; flex-direction:column; gap:12px; }}
+.btn{{
+  width:100%; padding:16px; border-radius:14px; font-size:15px; font-weight:800;
+  cursor:pointer; border:none; font-family:inherit; transition:all .2s; text-align:center;
+  letter-spacing:.3px;
+}}
+.btn-primary{{ 
+  background: linear-gradient(135deg, #7cc4ff, #4a9eff); 
+  color: #050b12; 
+  box-shadow: 0 8px 24px rgba(124,196,255,.3); 
+}}
+.btn-primary:hover{{ transform:translateY(-2px); box-shadow: 0 12px 32px rgba(124,196,255,.4); }}
+.btn-ghost{{ background: rgba(255,255,255,.05); color:var(--text); border:1px solid var(--card-border); }}
+.btn-ghost:hover{{ background: rgba(255,255,255,.1); }}
+
+/* Модалка */
+.overlay{{ position:fixed; inset:0; background:rgba(5,11,18,.8); backdrop-filter:blur(8px); z-index:10; display:none; align-items:center; justify-content:center; padding:20px; }}
+.overlay.open{{ display:flex; }}
+.modal{{ background:#0a1520; border:1px solid var(--card-border); border-radius:24px; padding:32px; max-width:420px; width:100%; box-shadow:0 30px 80px rgba(0,0,0,.6); }}
+.modal h3{{ font-size:20px; margin-bottom:16px; color:var(--text); font-weight:800; }}
+.modal .reason{{ background:rgba(255,255,255,.03); border-left:4px solid var(--accent); padding:18px; border-radius:12px; font-size:14px; color:var(--muted); line-height:1.6; margin-bottom:24px; }}
+.modal .btn-row{{ gap:12px; }}
+
+@media (max-width: 800px) {{
+  .container{{ grid-template-columns: 1fr; }}
+  .game-card{{ order: 2; padding:28px; }}
+  .info-card{{ order: 1; padding:28px; }}
+}}
 </style></head><body>
 <div class="snow" id="snow"></div>
-<div class="card">
-  <div class="demo-icon">❄️</div>
-  <h1>Сайт на паузе</h1>
-  <p>Мы готовим что-то новое. А пока можешь размять пальцы в нашем кликере:</p>
-  <div class="clicker-demo" id="demoClicker">
-    <div class="demo-score" id="demoScore">0</div>
-    <div class="demo-label">очков натапано</div>
+<div class="container">
+
+  <!-- ИНФО -->
+  <div class="info-card">
+    <h1>Сайт на паузе</h1>
+    <p>Мы проводим плановые обновления, чтобы сделать imdown.pro ещё лучше. Скоро всё вернётся на круги своя.</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="document.getElementById('infoModal').classList.add('open')">Подробнее →</button>
+    </div>
   </div>
-  <div class="btn-row">
-    <button class="btn btn-ghost" onclick="document.getElementById('infoModal').classList.add('open')">Подробнее →</button>
+
+  <!-- МИНИ-ИГРА -->
+  <div class="game-card">
+    <h2>Снежный кликер</h2>
+    <p>Пока подожди — собери немного снежинок</p>
+    <div class="clicker-btn" id="clicker">❄️</div>
+    <div class="score" id="score">0</div>
+    <div class="score-label">снежинок</div>
+    <button class="btn-upgrade" id="upgBtn" onclick="buyUpgrade()">Улучшить (10)</button>
   </div>
+
 </div>
+
 <div class="overlay" id="infoModal">
   <div class="modal">
-    <h3>🔧 Почему сайт закрыт?</h3>
+    <h3>Почему сайт закрыт?</h3>
     <div class="reason">{msg}</div>
     <div class="btn-row">
-      <a href="/secret-admin-login" class="btn btn-primary">🔑 Тех. вход (Админ)</a>
+      <a href="/secret-admin-login" class="btn btn-primary">🔑 Тех. вход</a>
       <button class="btn btn-ghost" onclick="document.getElementById('infoModal').classList.remove('open')">Закрыть</button>
     </div>
   </div>
 </div>
+
 <script>
+// Снегопад
 const snowBox = document.getElementById('snow');
-for(let i=0; i<30; i++){{
+const chars = ['❄','❅','❆','•'];
+for(let i=0; i<50; i++){{
   let s = document.createElement('i');
-  let size = Math.random()*3+2;
+  let size = Math.random()*3+1;
   s.style.width = size+'px'; s.style.height = size+'px';
   s.style.left = Math.random()*100+'%';
-  s.style.animationDuration = (Math.random()*10+10)+'s';
+  s.style.animationDuration = (Math.random()*10+8)+'s';
   s.style.animationDelay = (-Math.random()*20)+'s';
+  s.style.setProperty('--drift', (Math.random()*60-30)+'px');
+  s.style.opacity = Math.random()*0.5 + 0.3;
   snowBox.appendChild(s);
 }}
-let demoScore = 0;
-const demoBtn = document.getElementById('demoClicker');
-const demoScoreEl = document.getElementById('demoScore');
-demoBtn.addEventListener('pointerdown', (e) => {{
-  e.preventDefault();
-  demoScore++;
-  demoScoreEl.textContent = demoScore;
-  demoScoreEl.style.transform = 'scale(1.1)';
-  setTimeout(() => demoScoreEl.style.transform = 'scale(1)', 100);
-  let rect = demoBtn.getBoundingClientRect();
+
+// Кликер
+let score = 0, power = 1, upgradeCost = 10;
+const scoreEl = document.getElementById('score');
+const upgBtn = document.getElementById('upgBtn');
+
+document.getElementById('clicker').addEventListener('pointerdown', (e) => {{
+  score += power;
+  scoreEl.textContent = score;
+  scoreEl.style.transform = 'scale(1.1)';
+  setTimeout(() => scoreEl.style.transform = 'scale(1)', 100);
+
+  // Всплывающий текст
   let f = document.createElement('div');
-  f.textContent = '+1';
-  f.style.cssText = `position:fixed;left:${{e.clientX}}px;top:${{e.clientY}}px;
-  color:#c9e7ff;font-weight:900;font-size:18px;pointer-events:none;z-index:100;
-  animation:floatUp 0.8s ease-out forwards;`;
+  f.textContent = '+'+power;
+  f.style.cssText = `position:fixed;left:${{e.clientX}}px;top:${{e.clientY}}px;color:#7cc4ff;font-weight:900;font-size:24px;pointer-events:none;z-index:100;animation:floatUp 0.8s ease-out forwards;text-shadow:0 0 10px #7cc4ff;`;
   document.body.appendChild(f);
   setTimeout(() => f.remove(), 800);
+
+  updateBtn();
 }});
+
+function updateBtn() {{
+  upgBtn.textContent = 'Улучшить (' + upgradeCost + ')';
+  if (score >= upgradeCost) {{
+    upgBtn.disabled = false;
+  }} else {{
+    upgBtn.disabled = true;
+  }}
+}}
+
+function buyUpgrade(){{
+  if(score >= upgradeCost) {{ 
+    score -= upgradeCost; 
+    power++; 
+    upgradeCost = Math.floor(upgradeCost * 2); // Цена растет в 2 раза (10, 20, 40, 80...)
+    scoreEl.textContent = score; 
+    updateBtn();
+  }}
+}}
+
+updateBtn();
+
 const style = document.createElement('style');
-style.textContent = `@keyframes floatUp {{ 100% {{ transform: translateY(-50px); opacity: 0; }} }}`;
+style.textContent = `@keyframes floatUp {{ 100% {{ transform: translateY(-60px); opacity: 0; }} }}`;
 document.head.appendChild(style);
 </script>
 </body></html>"""
@@ -454,31 +561,30 @@ async def site_index(request: Request):
     html = html.replace("__TOP_RIGHT__", top_right_for(request))
     settings = load_settings()
 
-    # Тема
     theme = settings.get("global_theme")
     if theme:
         html = re.sub(r'<body class="theme-[^"]*"', f'<body class="theme-{theme}"', html)
 
-    # Баннер
     banner_html = ""
-    if settings.get("banner_enabled") and settings.get("banner_text"):
+    if settings.get("banner_enabled"):
         bg = settings.get("banner_bg", "#ff7a4a")
         link = settings.get("banner_link", "")
+        title = settings.get("banner_title", "")
         text = settings.get("banner_text", "")
+        emoji = settings.get("banner_emoji", "")
+        is_clickable = settings.get("banner_clickable", True)
+        is_transparent = settings.get("banner_transparent", False)
 
-        # Красивое оформление с анимацией
-        banner_style = f"background: linear-gradient(135deg, {bg}22, {bg}11); border: 1px solid {bg}55; color: #fff;"
-        # Чтобы текст читался, добавим небольшую тень
-        banner_inner = f'<span style="text-shadow: 0 1px 3px rgba(0,0,0,0.5);">{text}</span>'
+        style_bg = "background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);" if is_transparent else f"background: linear-gradient(135deg, {bg}22, {bg}11); border: 1px solid {bg}55;"
 
-        if link:
-            banner_html = f'<a href="{link}" class="admin-banner" style="{banner_style}">{banner_inner} <span style="margin-left:8px; opacity:0.7;">→</span></a>'
+        content = f'<span style="font-size:20px;">{emoji}</span> <b>{title}</b> {text}'
+        if is_clickable and link:
+            banner_html = f'<a href="{link}" class="admin-banner" style="{style_bg}">{content}</a>'
         else:
-            banner_html = f'<div class="admin-banner" style="{banner_style}">{banner_inner}</div>'
+            banner_html = f'<div class="admin-banner" style="{style_bg}">{content}</div>'
 
     html = html.replace("__BANNER__", banner_html)
     return html
-
 @app.get("/projects", response_class=HTMLResponse)
 async def site_projects(request: Request):
     html = read_tpl("projects.html")
